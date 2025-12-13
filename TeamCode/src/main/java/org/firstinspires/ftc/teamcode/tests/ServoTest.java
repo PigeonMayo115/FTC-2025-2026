@@ -49,6 +49,7 @@ public class ServoTest extends OpMode {
     public void loop() {
         left.setPosition(leftPos);
         right.setPosition(rightPos);
+        kick.setPosition(kickerPos);
         //kick.setPosition(kickerPos);
 
         /*        switch (step) {

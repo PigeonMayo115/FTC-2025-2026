@@ -2,15 +2,17 @@ package org.firstinspires.ftc.teamcode.custom;
 
 import androidx.annotation.NonNull;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
+@Configurable
 public class Intake {
     double rejectStart = 0;
     double rejectEnd = 0;
     double intakeStart = 0;
     double intakeEnd = 0;
+    public static double intakeSpeed = 0.7;
     ElapsedTime time = null;
 
     DcMotorEx intakeMot;
@@ -20,7 +22,7 @@ public class Intake {
     }
 
     public void intake(){
-        intakeMot.setPower(1);
+        intakeMot.setPower(intakeSpeed);
     }
     public boolean reject (double howLong, double currentTime){
         if (rejectEnd == 0){

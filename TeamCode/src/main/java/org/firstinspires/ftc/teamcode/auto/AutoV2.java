@@ -29,7 +29,6 @@ public class AutoV2 extends OpMode {
     public String shooterStatus = "";
     public String queryStatus = "";
     private boolean doneShooting = false;
-    private boolean doneLoading = false;
     private boolean doneDecidingArm = false;
     private AprilTag april;
     private Follower follower;
@@ -188,11 +187,11 @@ public class AutoV2 extends OpMode {
 
             case 25: // start shooting process (set flywheel velocity, set arms, etc)
                 autoStatus = "[shoot] Starting shooting process";
-                if (pathTimer.getElapsedTime() > 2000) {
-                    shooter.spinUp();
-                    cheeks.kickerRetract();
-                    cheeks.leftUp();
-                    cheeks.rightUp();
+                shooter.spinUp();
+                cheeks.kickerRetract();
+                cheeks.leftUp();
+                cheeks.rightUp();
+                if (pathTimer.getElapsedTime() > 1000) {
                     setPathState(30);
                 }
                 break;
@@ -200,7 +199,7 @@ public class AutoV2 extends OpMode {
             case 30: // Shoot ball 1
                 autoStatus = "[shoot] Shooting first ball";
                 doneShooting = shooter.shootBall(); // shooter manages its own internal states
-                if (doneShooting) {
+                if (doneShooting && pathTimer.getElapsedTime() > 1000) {
                     doneShooting = false;
                     midBall = ' ';    // mark middle ball fired
                     setPathState(35);
@@ -289,6 +288,8 @@ public class AutoV2 extends OpMode {
             case 45:
                 if (!follower.isBusy()) {
                     autoStatus = "[nav] Going to grabPPG pose";
+                    cheeks.leftDown();
+                    cheeks.rightDown();
                     follower.followPath(grabPpg);
                     setPathState(46);
                 }
@@ -297,62 +298,176 @@ public class AutoV2 extends OpMode {
             case 46:
                 if(!follower.isBusy()) {
                     autoStatus = "[nav] Grabbing ball set one";
+                    follower.setMaxPower(0.30);
                     follower.followPath(ppgOne);
                     setPathState(47);
                 }
                 break;
             case 47:
-                if(loader.intake()) {
+                if(loader.intake('R')) {
                     setPathState(48);
                 }
                 break;
             case 48:
-                if(!follower.isBusy()) {
-                    autoStatus = "[nav] Grabbing ball set two";
-                    follower.followPath(ppgTwo);
+                if(pathTimer.getElapsedTime() > 500) {
                     setPathState(49);
                 }
                 break;
             case 49:
-                if(loader.intake()) {
-                    setPathState(50);
+                if(!follower.isBusy()) {
+                autoStatus = "[nav] Grabbing ball set two";
+                follower.followPath(ppgTwo);
+                setPathState(50);
+            }
+            break;
+            case 50:
+                if(loader.intake('L')) {
+                    setPathState(51);
                 }
                 break;
-            case 50:
+            case 51:
+                if(pathTimer.getElapsedTime() > 500) {
+                    setPathState(52);
+                }
+            case 52:
+                if(!follower.isBusy()) {
+                    autoStatus = "[nav] Grabbing ball set three";
+                    follower.followPath(ppgThree);
+                    setPathState(53);
+                }
+            case 53:
+                if(pathTimer.getElapsedTime() > 500) {
+                    setPathState(54);
+                }
+            case 54:
                 if(!follower.isBusy()) {
                     autoStatus = "[nav] Going to score pose";
+                    follower.setMaxPower(1);
                     follower.followPath(scorePpg);
-                    setPathState(55);
-                }
-                break;
-            case 55:
-                if(!follower.isBusy()) {
-                    autoStatus = "[nav] Going to grabPGP pose";
-                    follower.followPath(grabPgp);
+                    midBall = 'G';
+                    leftBall = 'P';
+                    rightBall = 'P';
+                    order = query(motif, leftBall, midBall, rightBall);
                     setPathState(60);
                 }
                 break;
-            case 60:
-                if(!follower.isBusy()) {
-                    autoStatus = "[nav] Going to score pose";
-                    follower.followPath(scorePgp);
+            case 60: // Shoot ball 1
+                autoStatus = "[shoot] Shooting first ball";
+                doneShooting = shooter.shootBall(); // shooter manages its own internal states
+                if (doneShooting && pathTimer.getElapsedTime() > 1000) {
+                    doneShooting = false;
+                    midBall = ' ';    // mark middle ball fired
                     setPathState(65);
                 }
                 break;
-            case 65:
-                if(!follower.isBusy()) {
-                    autoStatus = "[nav] Going to grabGPP pose";
-                    follower.followPath(grabGpp);
+
+            case 65: // Shoot ball 2
+                autoStatus = "[sort] Picking second ball arm";
+                if(!doneDecidingArm) {
+                    if (order[1] == leftBall) {
+                        cheeks.leftDown();
+                        leftBall = ' ';
+                        doneDecidingArm = true;
+                        shooterStatus = "[sort] Picked left arm";
+                    } else if (order[1] == rightBall) {
+                        cheeks.rightDown();
+                        rightBall = ' ';
+                        doneDecidingArm = true;
+                        shooterStatus = "[sort] Picked right arm";
+                    } else { // reserve to left if ambiguous
+                        cheeks.leftDown();
+                        leftBall = ' ';
+                        doneDecidingArm = true;
+                        shooterStatus = "[sort] Picked left arm (reserve)";
+                    }
+                }
+
+                // wait 1 second after deploying cheek before actually firing
+                if (pathTimer.getElapsedTime() > 1000) {
+                    doneDecidingArm = false;
+                    setPathState(66);
+                }
+                break;
+
+            case 66:
+                // Fire second ball
+                autoStatus = "[shoot] Shooting second ball";
+                doneShooting = shooter.shootBall();
+                if (doneShooting) {
+                    doneShooting = false;
                     setPathState(70);
                 }
                 break;
-            case 70:
-                if(!follower.isBusy()) {
-                    autoStatus = "[nav] Going to score pose";
-                    follower.followPath(scoreGpp);
+
+            case 70: // Fire third ball
+                autoStatus = "[sort] Picking third ball arm";
+                if(!doneDecidingArm) {
+                    if (order[2] == leftBall && leftBall != ' ') {
+                        cheeks.leftDown();
+                        leftBall = ' ';
+                        doneDecidingArm = true;
+                        shooterStatus = "[sort] Picked left arm";
+                    } else if (order[2] == rightBall && rightBall != ' ') {
+                        cheeks.rightDown();
+                        rightBall = ' ';
+                        doneDecidingArm = true;
+                        shooterStatus = "[sort] Picked right arm";
+                    } else if (rightBall != ' ') {
+                        cheeks.rightDown();
+                        rightBall = ' ';
+                        doneDecidingArm = true;
+                        shooterStatus = "[sort] Picked right arm (reserve)";
+                    } else {
+                        cheeks.leftDown();
+                        leftBall = ' ';
+                        doneDecidingArm = true;
+                        shooterStatus = "[sort] Picked left arm (reserve)";
+                    }
+                }
+
+                // wait 1 second after deploying cheek before firing
+                if (pathTimer.getElapsedTime() > 1000) {
+                    doneDecidingArm = false;
+                    setPathState(71);
+                }
+                break;
+
+            case 71:
+                autoStatus = "[shoot] Shooting third ball";
+                doneShooting = shooter.shootBall();
+                if (doneShooting) {
+                    doneShooting = false;
                     setPathState(-1);
                 }
                 break;
+//            case 75:
+//                if(!follower.isBusy()) {
+//                    autoStatus = "[nav] Going to grabPGP pose";
+//                    follower.followPath(grabPgp);
+//                    setPathState(60);
+//                }
+//                break;
+//            case 60:
+//                if(!follower.isBusy()) {
+//                    autoStatus = "[nav] Going to score pose";
+//                    follower.followPath(scorePgp);
+//                    setPathState(65);
+//                }
+//                break;
+//            case 65:
+//                if(!follower.isBusy()) {
+//                    autoStatus = "[nav] Going to grabGPP pose";
+//                    follower.followPath(grabGpp);
+//                    setPathState(70);
+//                }
+//                break;
+//            case 70:
+//                if(!follower.isBusy()) {
+//                    autoStatus = "[nav] Going to score pose";
+//                    follower.followPath(scoreGpp);
+//                    setPathState(-1);
+//                }
+//                break;
         }
     }
 
@@ -426,6 +541,8 @@ public class AutoV2 extends OpMode {
 
     @Override
     public void start() {
+        cheeks.leftUp();
+        cheeks.rightUp();
         opmodeTimer.resetTimer();
         setPathState(1);
     }

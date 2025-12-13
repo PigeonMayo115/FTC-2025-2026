@@ -18,12 +18,12 @@ public class CheeksKicker {
 
     boolean op3 = false;
     boolean op4 = false;
-    final double kickerMin = 0.85;
-    final double kickerMax = 0.25; // CHANGRDDDDDDD
-    final double leftMin = 0;
-    final double leftMax = 0.35;
-    final double rightMin = 0.05;
-    final double rightMax = 0.35;
+    public final double kickerMin = 0.85;
+    public final double kickerMax = 0.25;
+    public final double leftMin = 0.65;
+    public final double leftMax = 0.05;
+    public final double rightMin = 0.05;
+    public final double rightMax = 0.65;
 
     private double extendStart = 0;
     private double extendEnd = 0;
@@ -61,8 +61,8 @@ public class CheeksKicker {
 
 
     public boolean leftUp() {
-        leftCheek.setPosition(leftMin);
-        if (leftCheek.getPosition() == leftMin) {
+        leftCheek.setPosition(leftMax);
+        if (leftCheek.getPosition() == leftMax) {
             return true;
         } else {
             return false;
@@ -70,8 +70,8 @@ public class CheeksKicker {
     }
 
     public boolean leftDown() {
-        leftCheek.setPosition(leftMax);
-        if (leftCheek.getPosition() == leftMax) {
+        leftCheek.setPosition(leftMin);
+        if (leftCheek.getPosition() == leftMin) {
             return true;
         } else {
             return false;
