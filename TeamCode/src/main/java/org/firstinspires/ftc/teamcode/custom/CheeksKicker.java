@@ -122,11 +122,7 @@ public class CheeksKicker {
             kicker.setPosition(kickerMax);
             return false;
         }
-
     }
-
-
-
 
     public boolean kickerRetract(){
         kicker.setPosition(kickerMin);
@@ -136,8 +132,6 @@ public class CheeksKicker {
             return false;
         }
     }
-
-
 
     public void launchState(int state){
         switch (state){
@@ -160,7 +154,6 @@ public class CheeksKicker {
                 }
                 break;
         }
-
     }
 
     public boolean intakeState (int state){
@@ -192,7 +185,6 @@ public class CheeksKicker {
                 break;
         }
         return done;
-
     }
 
     public void update (boolean upValue, boolean downValue){
@@ -209,11 +201,5 @@ public class CheeksKicker {
             isLaunch = true;
         }
         lastDownState = downValue;
-
-
     }
-
-
-
-
 }
