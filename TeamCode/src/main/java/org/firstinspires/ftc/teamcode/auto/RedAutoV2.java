@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.custom.Intake;
 import org.firstinspires.ftc.teamcode.custom.Loader;
 
 @Autonomous
-public class AutoV2 extends OpMode {
+public class RedAutoV2 extends OpMode {
     private Character leftBall = 'P';
     private Character midBall = 'G';
     private Character rightBall = 'P';
