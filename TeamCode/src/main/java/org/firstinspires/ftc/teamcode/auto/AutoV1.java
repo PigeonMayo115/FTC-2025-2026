@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.custom.Wait;
 import java.util.Locale;
 
 @Autonomous
-public class PedroRedTest extends OpMode {
+public class AutoV1 extends OpMode {
     // Hello guys welcome back to another Youtube video
     // today we will show you how to auto the ball
     private Character leftBall = 'P';

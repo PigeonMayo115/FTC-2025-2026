@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.custom.Intake;
 import org.firstinspires.ftc.teamcode.custom.Loader;
 
 @Autonomous
-public class PedroRedTestV2 extends OpMode {
+public class AutoV2 extends OpMode {
     private Character leftBall = 'P';
     private Character midBall = 'G';
     private Character rightBall = 'P';
@@ -49,13 +49,20 @@ public class PedroRedTestV2 extends OpMode {
     // These ball poses have the bot facing backwards (Intake facing balls)
     private final Pose ppgPose = new Pose(96, 84, Math.toRadians(180)); // Highest (First Set) of Artifacts - closest to red goal
     private final Pose ppgRam = new Pose(130, 84, Math.toRadians(180));
+    private final Pose ppgRamOne = new Pose(106, 84, Math.toRadians(180));
+    private final Pose ppgRamTwo = new Pose(111, 84, Math.toRadians(180));
+    private final Pose ppgRamThree = new Pose(116, 84, Math.toRadians(180));
+
+
+
+
     private final Pose pgpPose = new Pose(96, 60, Math.toRadians(180)); // Middle (Second Set) of Artifacts - halfway
     private final Pose pgpRam = new Pose(130, 60, Math.toRadians(180));
     private final Pose gppPose = new Pose(96, 36, Math.toRadians(180)); // Lowest (Third Set) of Artifacts - furthest from red goal
     private final Pose gppRam = new Pose(130, 36, Math.toRadians(180));
 
     private Path turnToMotif;
-    private PathChain grabPpg, scorePpg, grabPgp, scorePgp, grabGpp, scoreGpp, ramPpg, ramPgp, ramGpp;
+    private PathChain grabPpg, scorePpg, grabPgp, scorePgp, grabGpp, scoreGpp, ramPpg, ramPgp, ramGpp, ppgOne, ppgTwo, ppgThree;
 
     public void buildPaths() {
         autoStatus = "Building paths...";
@@ -107,6 +114,22 @@ public class PedroRedTestV2 extends OpMode {
         ramGpp = follower.pathBuilder()
                 .addPath(new BezierLine(gppPose, gppRam))
                 .setLinearHeadingInterpolation(gppPose.getHeading(), gppRam.getHeading())
+                .build();
+
+
+
+
+        ppgOne = follower.pathBuilder()
+                .addPath(new BezierLine(ppgPose, ppgRamOne))
+                .setLinearHeadingInterpolation(ppgPose.getHeading(), ppgRamOne.getHeading())
+                .build();
+        ppgTwo = follower.pathBuilder()
+                .addPath(new BezierLine(ppgRamOne, ppgRamTwo))
+                .setLinearHeadingInterpolation(ppgRamOne.getHeading(), ppgRamTwo.getHeading())
+                .build();
+        ppgThree = follower.pathBuilder()
+                .addPath(new BezierLine(ppgRamTwo, ppgRamThree))
+                .setLinearHeadingInterpolation(ppgRamTwo.getHeading(), ppgRamThree.getHeading())
                 .build();
     }
 
@@ -273,11 +296,26 @@ public class PedroRedTestV2 extends OpMode {
 
             case 46:
                 if(!follower.isBusy()) {
-                    if(loader.intake()) {
-                        setPathState(-1);
-                    } else {
-//                        follower.followPath(ramPpg);
-                    }
+                    autoStatus = "[nav] Grabbing ball set one";
+                    follower.followPath(ppgOne);
+                    setPathState(47);
+                }
+                break;
+            case 47:
+                if(loader.intake()) {
+                    setPathState(48);
+                }
+                break;
+            case 48:
+                if(!follower.isBusy()) {
+                    autoStatus = "[nav] Grabbing ball set two";
+                    follower.followPath(ppgTwo);
+                    setPathState(49);
+                }
+                break;
+            case 49:
+                if(loader.intake()) {
+                    setPathState(50);
                 }
                 break;
             case 50:
@@ -389,7 +427,7 @@ public class PedroRedTestV2 extends OpMode {
     @Override
     public void start() {
         opmodeTimer.resetTimer();
-        setPathState(46);
+        setPathState(1);
     }
 
     @Override

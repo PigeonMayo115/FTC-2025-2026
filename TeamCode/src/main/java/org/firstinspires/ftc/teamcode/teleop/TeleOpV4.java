@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.teleop;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.custom.CheeksKicker;
 import org.firstinspires.ftc.teamcode.custom.Intake;
-import org.firstinspires.ftc.teamcode.custom.Shooter;
 import org.firstinspires.ftc.teamcode.custom.Shooterv2;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
@@ -69,9 +68,9 @@ public class TeleOpV4 extends OpMode{
         //Drivetrain
 
 
-        ly = gamepad1.left_stick_y;
-        lx = gamepad1.left_stick_x;
-        rx = gamepad1.right_stick_x;
+        ly = -gamepad1.left_stick_y;
+        lx = -gamepad1.left_stick_x;
+        rx = -gamepad1.right_stick_x;
 
         follower.update();
         follower.setTeleOpDrive(ly,lx,rx,true);
@@ -134,5 +133,6 @@ public class TeleOpV4 extends OpMode{
 
         cheeksKicker.update(gamepad1.dpad_left,gamepad1.dpad_right);
 
+        telemetry.addData("state", cheeksKicker.state);
     }
 }

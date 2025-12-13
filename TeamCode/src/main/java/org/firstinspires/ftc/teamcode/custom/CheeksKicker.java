@@ -3,6 +3,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+
 public class CheeksKicker {
 
 
@@ -20,8 +22,8 @@ public class CheeksKicker {
     final double kickerMax = 0.25; // CHANGRDDDDDDD
     final double leftMin = 0;
     final double leftMax = 0.35;
-    final double rightMin = 0.2;
-    final double rightMax = 0.5;
+    final double rightMin = 0.05;
+    final double rightMax = 0.35;
 
     private double extendStart = 0;
     private double extendEnd = 0;
@@ -33,10 +35,11 @@ public class CheeksKicker {
     ElapsedTime elapsedTime = null;
     boolean launchDone = false;
     boolean waitDone = false;
-    int state = 1;
+    public int state = 1;
     boolean isLaunch = true;
     boolean lastUpState = false;
     boolean lastDownState = false;
+    Telemetry telemetry = null;
 
     public CheeksKicker(HardwareMap hardwareMap, ElapsedTime elapsedTime) {
         hwMap = hardwareMap;
@@ -45,6 +48,17 @@ public class CheeksKicker {
         rightCheek = hwMap.servo.get("rightCheek");
         this.elapsedTime = elapsedTime;
     }
+
+    public CheeksKicker(HardwareMap hardwareMap, ElapsedTime elapsedTime, Telemetry telemetry) {
+        hwMap = hardwareMap;
+        kicker = hwMap.servo.get("kicker");
+        leftCheek = hwMap.servo.get("leftCheek");
+        rightCheek = hwMap.servo.get("rightCheek");
+        this.elapsedTime = elapsedTime;
+        this.telemetry = telemetry;
+
+    }
+
 
     public boolean leftUp() {
         leftCheek.setPosition(leftMin);
@@ -195,8 +209,6 @@ public class CheeksKicker {
             isLaunch = true;
         }
         lastDownState = downValue;
-
-        intakeState(state);
 
 
     }
