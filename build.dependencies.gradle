@@ -1,8 +1,9 @@
-repositories {
-    mavenCentral()
-    google() // Needed for androidx
-    maven { url = "https://mymaven.bylazar.com/releases" }
-}
+// NOTE: removing this to fix gradle build stuff for acmerobotics - Ogden
+//repositories {
+//    mavenCentral()
+//    google() // Needed for androidx
+//    maven { url = "https://mymaven.bylazar.com/releases" }
+//}
 
 dependencies {
     implementation 'org.firstinspires.ftc:Inspection:11.0.0'
