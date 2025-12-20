@@ -32,8 +32,12 @@ public class TeleOpV4 extends OpMode{
     boolean dpadDown = false;
     boolean leftBump = false;
     boolean rightBump = false;
+    boolean lastDpadLeft = false;
+    boolean lastDpadRight = false;
     double leftTrig = 0.0;
     double rightTrig = 0.0;
+    boolean leftArm = false;
+    boolean rightArm = false;
     boolean a = false;
     boolean b = false;
     boolean x = false;
@@ -41,11 +45,16 @@ public class TeleOpV4 extends OpMode{
     boolean rightTrigPress = false;
 
 //    double targetFlywheelVel = 1360;
-    public static int rumbleDuration = 10;
+    public static int rumbleDuration = 100;
 
     boolean lastRightBumpState = false;
     boolean lastRightTrigState = false;
     boolean lastLeftBumpState = false;
+    boolean intakeOn = false;
+    boolean rejectOn = false;
+    boolean lastX = false;
+    boolean lastY = false;
+
     boolean spinFlywheel = false;
 
 
@@ -63,6 +72,8 @@ public class TeleOpV4 extends OpMode{
 
     @Override
     public void start() {
+        cheeksKicker.leftUp();
+        cheeksKicker.rightUp();
         follower.startTeleOpDrive();
     }
 
@@ -78,11 +89,18 @@ public class TeleOpV4 extends OpMode{
 
         a = gamepad1.a;
         x = gamepad1.x;
+        b = gamepad1.b;
+        y = gamepad1.y;
 
         rightBump = gamepad1.right_bumper;
         leftBump = gamepad1.left_bumper;
         rightTrig = gamepad1.right_trigger;
         leftTrig = gamepad1.left_trigger;
+
+        dpadRight = gamepad1.dpad_right;
+        dpadLeft = gamepad1.dpad_left;
+        dpadUp = gamepad1.dpad_up;;
+        dpadDown = gamepad1.dpad_down;
 
 
         follower.update();
@@ -99,10 +117,40 @@ public class TeleOpV4 extends OpMode{
         //intake
         if (x){
             intake.intake();
-        } else if (a) {
+        } else if (y) {
             intake.reject();
         } else {
             intake.hold();
+        }
+
+        // Intake toggle
+//        if (x && !lastX) {
+//            intakeOn = !intakeOn;
+//            rejectOn = false;
+//        }
+//        lastX = x;
+//
+//        // Reject toggle
+//        if (y && !lastY) {
+//            rejectOn = !rejectOn;
+//            intakeOn = false;
+//        }
+//        lastY = y;
+//
+//        if (intakeOn) {
+//            intake.intake();
+//        } else if (rejectOn) {
+//            intake.reject();
+//        } else {
+//            intake.hold();
+//        }
+
+
+
+        if (a){
+            cheeksKicker.kickerExtend();
+        } else {
+            cheeksKicker.kickerRetract();
         }
 
         //flywheel
@@ -137,14 +185,46 @@ public class TeleOpV4 extends OpMode{
 
 
         //kicker
-        if (b){
-            cheeksKicker.kickerExtend();
-        } else {
-            cheeksKicker.kickerRetract();
-        }
+
 
         //cheeks
-        cheeksKicker.update(gamepad1.dpad_left,gamepad1.dpad_right);
+//        cheeksKicker.update(gamepad1.dpad_left,gamepad1.dpad_right);
+
+
+        if (dpadLeft && !lastDpadLeft) {
+            if (Math.abs(cheeksKicker.leftCheek.getPosition() - cheeksKicker.leftMax) < 0.01) {
+                cheeksKicker.leftDown();
+                telemetry.addLine("dPadLeftDown");
+            } else {
+                cheeksKicker.leftUp();
+                telemetry.addLine("dPadLeftUp");
+            }
+        }
+        lastDpadLeft = dpadLeft;
+
+        if (dpadRight && !lastDpadRight) {
+            if (Math.abs(cheeksKicker.rightCheek.getPosition() - cheeksKicker.rightMax) < 0.01) {
+                cheeksKicker.rightDown();
+                telemetry.addLine("dPadRightDown");
+            } else {
+                cheeksKicker.rightUp();
+                telemetry.addLine("dPadRightUp");
+            }
+        }
+        lastDpadRight = dpadRight;
+
+
+//        if(dpadRight) {
+//            cheeksKicker.rightDown();
+//        } else {
+//            cheeksKicker.rightUp();
+//        }
+//
+//        if(dpadLeft) {
+//            cheeksKicker.leftDown();
+//        } else {
+//            cheeksKicker.leftUp();
+//        }
 
         telemetry.addData("Flywheel Velocity", shooter.flyWheelTarget);
         telemetry.addLine();
@@ -152,5 +232,11 @@ public class TeleOpV4 extends OpMode{
         telemetry.addData("Robot Max Velocity", follower.getMaxPowerScaling());
         telemetry.addData("Flywheel reached max", shooter.flywheelReachedTargetVelocity());
         telemetry.addData("Left Trigger", leftTrig);
+
+        telemetry.addData("L", dpadLeft);
+        telemetry.addData("R", dpadRight);
+        telemetry.addData("Left Servo", cheeksKicker.leftCheek.getPosition());
+        telemetry.addData("Right Servo", cheeksKicker.rightCheek.getPosition());
+
     }
 }

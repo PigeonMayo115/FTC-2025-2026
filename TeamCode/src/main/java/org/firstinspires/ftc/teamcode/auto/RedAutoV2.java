@@ -50,7 +50,7 @@ public class RedAutoV2 extends OpMode {
     private final Pose ppgRam = new Pose(130, 84, Math.toRadians(180));
     private final Pose ppgRamOne = new Pose(106, 84, Math.toRadians(180));
     private final Pose ppgRamTwo = new Pose(111, 84, Math.toRadians(180));
-    private final Pose ppgRamThree = new Pose(116, 84, Math.toRadians(180));
+    private final Pose ppgRamThree = new Pose(119, 84, Math.toRadians(180));
 
 
 
@@ -144,6 +144,7 @@ public class RedAutoV2 extends OpMode {
             case 1: // Navigate to motif pose
                 if(!follower.isBusy()) {
                     autoStatus = "[nav] Going to motif pose";
+//                    follower.setMaxPower(0.30);
                     follower.followPath(turnToMotif);
                     setPathState(5);
                 }
@@ -199,13 +200,12 @@ public class RedAutoV2 extends OpMode {
             case 30: // Shoot ball 1
                 autoStatus = "[shoot] Shooting first ball";
                 doneShooting = shooter.shootBall(); // shooter manages its own internal states
-                if (doneShooting && pathTimer.getElapsedTime() > 1000) {
+                if (doneShooting) {
                     doneShooting = false;
                     midBall = ' ';    // mark middle ball fired
                     setPathState(35);
                 }
                 break;
-
             case 35: // Shoot ball 2
                 autoStatus = "[sort] Picking second ball arm";
                 if(!doneDecidingArm) {
@@ -304,7 +304,7 @@ public class RedAutoV2 extends OpMode {
                 }
                 break;
             case 47:
-                if(loader.intake('R')) {
+                if(loader.intake('R') || pathTimer.getElapsedTimeSeconds() > 4) {
                     setPathState(48);
                 }
                 break;
@@ -321,7 +321,7 @@ public class RedAutoV2 extends OpMode {
             }
             break;
             case 50:
-                if(loader.intake('L')) {
+                if(loader.intake('L') || pathTimer.getElapsedTimeSeconds() > 4) {
                     setPathState(51);
                 }
                 break;
@@ -336,7 +336,7 @@ public class RedAutoV2 extends OpMode {
                     setPathState(53);
                 }
             case 53:
-                if(pathTimer.getElapsedTime() > 500) {
+                if(pathTimer.getElapsedTime() > 1000) {
                     setPathState(54);
                 }
             case 54:

@@ -51,7 +51,8 @@ public class Shooterv2 {
     }
 
     public void spinUp(double speed) {
-        flywheel.setVelocity(speed);
+        flyWheelTarget = speed;
+        flywheel.setVelocity(flyWheelTarget);
     }
 
 
@@ -67,7 +68,7 @@ public class Shooterv2 {
     public boolean shootBall() { // Runnin it back
         switch (shootState){
             case -5:
-                doneWaiting = Wait.wait(1, time.seconds());
+                doneWaiting = Wait.wait(0.3, time.seconds());
                 if (doneWaiting) {
                     doneWaiting = false;
                     shootState = 2;
