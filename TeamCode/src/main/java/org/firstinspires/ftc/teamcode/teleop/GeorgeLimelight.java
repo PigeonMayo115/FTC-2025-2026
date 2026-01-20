@@ -22,7 +22,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
-import org.firstinspires.ftc.teamcode.utils.LimelightApriltagHeadingLock;
+import org.firstinspires.ftc.teamcode.utils.LimelightApriltagHeadingLockV2;
 
 import com.bylazar.field.PanelsField;
 import com.bylazar.field.Style;
@@ -36,7 +36,7 @@ public class GeorgeLimelight extends OpMode {
     private Limelight3A limelight;
     private IMU imu;
     private static final FieldManager panelsField = PanelsField.INSTANCE.getField(); // This gets the panels field (the one on the dashboard)
-    private LimelightApriltagHeadingLock tagLock = new LimelightApriltagHeadingLock(); // April Tag locking
+    private LimelightApriltagHeadingLockV2 tagLock; // April Tag locking
     private DcMotor leftFront = null;
     private DcMotor rightFront = null;
     private DcMotor leftBack = null;
@@ -46,11 +46,12 @@ public class GeorgeLimelight extends OpMode {
         joinedTelemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry); // Set up panels joined tele.
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limelight.pipelineSwitch(1); // Set pipeline to 1 - for the training bot
+        limelight.pipelineSwitch(0); // Set pipeline to 1 - for the training bot
         imu = hardwareMap.get(IMU.class, "imu");
         // Set hub orientation because the hub has a imu built in
         RevHubOrientationOnRobot revHubOrientationOnRobot = new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.FORWARD, RevHubOrientationOnRobot.UsbFacingDirection.UP);
         imu.initialize(new IMU.Parameters(revHubOrientationOnRobot)); // Give the imu the starting orientation
+        tagLock = new LimelightApriltagHeadingLockV2(hardwareMap);
 
         // How fast to update telemetry
         telemetry.setMsTransmissionInterval(11);
@@ -167,7 +168,8 @@ public class GeorgeLimelight extends OpMode {
 
         double turn = rightStickX;
         if (gamepad1.a && result.isValid()) {
-            turn += tagLock.update(result.getTx());
+//            turn += tagLock.update(result.getTx());
+            tagLock.update(result.getTx());
             joinedTelemetry.addData("Turn", turn);
         } else {
             tagLock.reset();
